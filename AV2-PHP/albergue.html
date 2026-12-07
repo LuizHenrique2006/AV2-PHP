@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Minimismo Albergue - Reservas</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Minimismo Albergue</h1>
+
+        <p>Consulte vagas e faça sua reserva.</p>
+
+        <!-- CONSULTA DE DISPONIBILIDADE -->
+
+        <section class="bloco">
+
+            <h2>Consultar disponibilidade</h2>
+
+            <form id="formBusca">
+
+                <label>Data de entrada:</label>
+                <input type="date" id="dataInicio" required>
+
+                <label>Data de saída:</label>
+                <input type="date" id="dataFim" required>
+
+                <button type="submit">Buscar vagas</button>
+
+            </form>
+
+        </section>
+
+        <!-- MENSAGENS DO SISTEMA -->
+
+        <p id="mensagem" class="mensagem"></p>
+
+        <!-- RESULTADOS DA CONSULTA -->
+
+        <section id="resultados">
+
+        </section>
+
+        <!-- CANCELAMENTO DE RESERVA -->
+
+        <section class="bloco">
+
+            <h2>Cancelar reserva</h2>
+
+            <form id="formCancelar">
+
+                <label>Número da reserva:</label>
+                <input type="number" id="reservaId" required>
+
+                <label>E-mail utilizado na reserva:</label>
+                <input type="email" id="emailCancelamento" required>
+
+                <button type="submit">Cancelar reserva</button>
+
+            </form>
+
+        </section>
+
+    </div>
+
+    <script src="albergue.js"></script>
+
+</body>
+
+</html>

@@ -1,6 +1,6 @@
 <?php
 header('Content-Type: application/json; charset=utf-8');
-require_once 'conexao.php';
+require_once 'albergue.php';
 
 function responder($dados, $status = 200) {
     http_response_code($status);
