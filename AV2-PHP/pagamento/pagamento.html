@@ -1,0 +1,45 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Pagamento</title>
+</head>
+<body>
+
+    <h1>Pagamento de Reserva</h1>
+
+    <form id="formPagamento">
+
+        <label>ID da reserva:</label>
+        <input type="number" id="reserva" required>
+
+        <br><br>
+
+        <label>Valor:</label>
+        <input type="number" id="valor" step="0.01" min="0.01" required>
+
+        <br><br>
+
+        <label>Forma de pagamento:</label>
+
+        <select id="metodo">
+            <option value="Pix">Pix</option>
+            <option value="Cartão">Cartão</option>
+            <option value="Dinheiro">Dinheiro</option>
+        </select>
+
+        <br><br>
+
+        <button type="submit">Pagar</button>
+
+    </form>
+
+    <p id="mensagem"></p>
+
+    <a href="inicio.html">Voltar</a>
+
+    <script src="../js/pagamento.js"></script>
+
+</body>
+</html>

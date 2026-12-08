@@ -1,0 +1,44 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Albergue</title>
+</head>
+<body>
+
+    <h1>Albergue</h1>
+
+    <h2>Login</h2>
+
+    <form id="formLogin">
+
+        <label>E-mail:</label>
+        <input type="email" id="email" required>
+
+        <br><br>
+
+        <label>Senha:</label>
+        <input type="password" id="senha" required>
+
+        <br><br>
+
+        <label>Entrar como:</label>
+
+        <select id="tipo">
+            <option value="cliente">Cliente</option>
+            <option value="admin">Administrador</option>
+        </select>
+
+        <br><br>
+
+        <button type="submit">Entrar</button>
+
+    </form>
+
+    <p id="mensagem"></p>
+
+    <script src="login.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Cadastrar Quarto</title>
+</head>
+<body>
+
+    <h1>Cadastrar Quarto</h1>
+
+    <form id="formQuarto">
+
+        <label>Número do quarto:</label>
+        <input type="number" id="numero" required>
+
+        <br><br>
+
+        <label>Quantidade de camas:</label>
+        <input type="number" id="camas" min="1" required>
+
+        <br><br>
+
+        <label>Possui banheiro?</label>
+        <select id="banheiro">
+            <option value="1">Sim</option>
+            <option value="0">Não</option>
+        </select>
+
+        <br><br>
+
+        <label>Disponível?</label>
+        <select id="disponivel">
+            <option value="1">Sim</option>
+            <option value="0">Não</option>
+        </select>
+
+        <br><br>
+
+        <button type="submit">Cadastrar</button>
+
+    </form>
+
+    <p id="mensagem"></p>
+
+    <a href="quartos.html">Voltar</a>
+
+    <script src="../js/criar-quarto.js"></script>
+
+</body>
+</html>
