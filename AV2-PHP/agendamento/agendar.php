@@ -1,97 +1,188 @@
-
 <?php
 
 session_start();
 
 header("Content-Type: application/json");
 
-if (!isset($_SESSION["id"]) || $_SESSION["tipo"] != "cliente") {
+require_once("../conexao.php");
 
-    http_response_code(401);
+// Verifica se o cliente está logado
+if (!isset($_SESSION["id"]) || !isset($_SESSION["tipo"]) ||
+    $_SESSION["tipo"] != "cliente") {
 
     echo json_encode([
-        "mensagem" => "Faça login como cliente."
+        "sucesso" => false,
+        "mensagem" => "Você precisa estar logado como cliente."
     ]);
 
     exit;
 }
 
-require "conexao.php";
-
+// Recebe os dados do JavaScript
 $dados = json_decode(file_get_contents("php://input"), true);
 
-$quarto = $dados["quarto"];
-$entrada = $dados["entrada"];
-$saida = $dados["saida"];
+$usuario = (int)$_SESSION["id"];
 
-if ($entrada >= $saida || $entrada < date("Y-m-d")) {
+$quarto = $dados["quarto"] ?? "";
+$entrada = $dados["entrada"] ?? "";
+$saida = $dados["saida"] ?? "";
+$quantidadeCamas = $dados["quantidade_camas"] ?? "";
+
+// Verifica campos
+if ($quarto == "" || $entrada == "" ||
+    $saida == "" || $quantidadeCamas == "") {
 
     echo json_encode([
-        "mensagem" => "Datas inválidas."
+        "sucesso" => false,
+        "mensagem" => "Preencha todos os campos."
     ]);
 
     exit;
 }
 
-$sql = "SELECT * FROM quartos WHERE id = ? AND disponivel = 1";
-
-$stmt = $conexao->prepare($sql);
-$stmt->bind_param("i", $quarto);
-$stmt->execute();
-
-$resultado = $stmt->get_result();
-
-if ($resultado->num_rows == 0) {
+// Verifica os valores numéricos
+if (!ctype_digit((string)$quarto) ||
+    !ctype_digit((string)$quantidadeCamas) ||
+    (int)$quarto <= 0 ||
+    (int)$quantidadeCamas <= 0) {
 
     echo json_encode([
-        "mensagem" => "Quarto não encontrado ou indisponível."
+        "sucesso" => false,
+        "mensagem" => "Quarto ou quantidade de camas inválidos."
     ]);
 
     exit;
 }
 
-$sql = "SELECT * FROM reservas
-        WHERE quarto_id = ?
-        AND status != 'Cancelada'
-        AND data_entrada < ?
-        AND data_saida > ?";
+$quarto = (int)$quarto;
+$quantidadeCamas = (int)$quantidadeCamas;
 
-$stmt = $conexao->prepare($sql);
-$stmt->bind_param("iss", $quarto, $saida, $entrada);
-$stmt->execute();
+// Valida as datas
+$dataEntrada = DateTime::createFromFormat("!Y-m-d", $entrada);
+$dataSaida = DateTime::createFromFormat("!Y-m-d", $saida);
 
-$resultado = $stmt->get_result();
-
-if ($resultado->num_rows > 0) {
+if (!$dataEntrada ||
+    $dataEntrada->format("Y-m-d") != $entrada ||
+    !$dataSaida ||
+    $dataSaida->format("Y-m-d") != $saida) {
 
     echo json_encode([
-        "mensagem" => "Quarto já reservado nesse período."
+        "sucesso" => false,
+        "mensagem" => "Informe datas válidas."
     ]);
 
-} else {
+    exit;
+}
 
-    $usuario = $_SESSION["id"];
+if ($entrada < date("Y-m-d") || $entrada >= $saida) {
 
-    $sql = "INSERT INTO reservas
-            (usuario_id, quarto_id, data_entrada, data_saida, status)
-            VALUES (?, ?, ?, ?, 'Pendente')";
+    echo json_encode([
+        "sucesso" => false,
+        "mensagem" => "Verifique as datas da reserva."
+    ]);
 
-    $stmt = $conexao->prepare($sql);
-    $stmt->bind_param("iiss", $usuario, $quarto, $entrada, $saida);
+    exit;
+}
 
-    if ($stmt->execute()) {
+try {
 
-        echo json_encode([
-            "mensagem" => "Reserva realizada com sucesso!"
-        ]);
+    // Inicia a transação
+    $conn->begin_transaction();
 
-    } else {
+    // Busca e bloqueia o quarto durante a verificação
+    $sql = "SELECT camas
+            FROM quartos
+            WHERE id = ? AND disponivel = TRUE
+            FOR UPDATE";
 
-        echo json_encode([
-            "mensagem" => "Erro ao realizar reserva."
-        ]);
+    $stmt = $conn->prepare($sql);
+    $stmt->bind_param("i", $quarto);
+    $stmt->execute();
 
+    $resultado = $stmt->get_result();
+    $dadosQuarto = $resultado->fetch_assoc();
+
+    if (!$dadosQuarto) {
+        throw new Exception("Quarto indisponível.");
     }
+
+    $capacidade = (int)$dadosQuarto["camas"];
+
+    // Calcula camas ocupadas no período
+    $sql = "SELECT COALESCE(SUM(quantidade_camas), 0) AS ocupadas
+            FROM reservas
+            WHERE quarto_id = ?
+            AND data_entrada < ?
+            AND data_saida > ?
+            AND (
+                status = 'Confirmada'
+                OR (
+                    status = 'Pendente'
+                    AND criada_em >= DATE_SUB(NOW(), INTERVAL 15 MINUTE)
+                )
+            )";
+
+    $stmt = $conn->prepare($sql);
+    $stmt->bind_param("iss", $quarto, $saida, $entrada);
+    $stmt->execute();
+
+    $resultado = $stmt->get_result();
+    $ocupacao = $resultado->fetch_assoc();
+
+    $camasOcupadas = (int)$ocupacao["ocupadas"];
+
+    $camasDisponiveis = $capacidade - $camasOcupadas;
+
+    // Confere se ainda há camas suficientes
+    if ($quantidadeCamas > $camasDisponiveis) {
+
+        throw new Exception(
+            "Não há camas suficientes. Disponíveis: " .
+            max(0, $camasDisponiveis)
+        );
+    }
+
+    // Cria a reserva
+    $sql = "INSERT INTO reservas
+            (usuario_id, quarto_id, data_entrada, data_saida,
+             quantidade_camas, status)
+            VALUES (?, ?, ?, ?, ?, 'Pendente')";
+
+    $stmt = $conn->prepare($sql);
+
+    $stmt->bind_param(
+        "iissi",
+        $usuario,
+        $quarto,
+        $entrada,
+        $saida,
+        $quantidadeCamas
+    );
+
+    $stmt->execute();
+
+    // Guarda o ID da reserva recém-criada
+    $idReserva = $stmt->insert_id;
+
+    // Confirma a gravação
+    $conn->commit();
+
+    // Retorna sucesso e ID para o JavaScript
+    echo json_encode([
+        "sucesso" => true,
+        "mensagem" => "Reserva criada. Indo para pagamento...",
+        "reserva_id" => $idReserva
+    ]);
+
+} catch (Exception $e) {
+
+    // Desfaz se ocorreu algum erro
+    $conn->rollback();
+
+    echo json_encode([
+        "sucesso" => false,
+        "mensagem" => $e->getMessage()
+    ]);
 
 }
 
