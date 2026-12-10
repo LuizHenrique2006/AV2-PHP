@@ -21,11 +21,13 @@ CREATE TABLE quartos (
 
 CREATE TABLE reservas (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    usuario_id INT,
-    quarto_id INT,
-    data_entrada DATE,
-    data_saida DATE,
-    status VARCHAR(30),
+    usuario_id INT NOT NULL,
+    quarto_id INT NOT NULL,
+    data_entrada DATE NOT NULL,
+    data_saida DATE NOT NULL,
+    quantidade_camas INT NOT NULL,
+    status VARCHAR(30) DEFAULT 'Pendente',
+
     FOREIGN KEY (usuario_id) REFERENCES usuarios(id),
     FOREIGN KEY (quarto_id) REFERENCES quartos(id)
 );
@@ -38,3 +40,4 @@ CREATE TABLE pagamentos (
     status VARCHAR(30),
     FOREIGN KEY (reserva_id) REFERENCES reservas(id)
 );
+

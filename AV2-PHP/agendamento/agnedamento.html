@@ -1,20 +1,15 @@
-
+```html
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <title>Agendamento</title>
+    <title>Agendamento - Albergue</title>
 </head>
 <body>
 
-    <h1>Agendar Quarto</h1>
+    <h1>Reservar camas</h1>
 
     <form id="formAgendamento">
-
-        <label>Quarto:</label>
-        <input type="number" id="quarto" required>
-
-        <br><br>
 
         <label>Data de entrada:</label>
         <input type="date" id="entrada" required>
@@ -26,13 +21,31 @@
 
         <br><br>
 
-        <button type="submit">Agendar</button>
+        <button type="button" id="buscarQuartos">
+            Buscar quartos disponíveis
+        </button>
+
+        <br><br>
+
+        <label>Quarto:</label>
+        <select id="quarto" required>
+            <option value="">Escolha as datas primeiro</option>
+        </select>
+
+        <br><br>
+
+        <label>Quantidade de camas:</label>
+        <select id="quantidadeCamas" required>
+            <option value="">Escolha um quarto</option>
+        </select>
+
+        <br><br>
+
+        <button type="submit">Reservar</button>
 
     </form>
 
     <p id="mensagem"></p>
-
-    <a href="inicio.html">Voltar</a>
 
     <script src="../js/agendamento.js"></script>
 
